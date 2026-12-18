@@ -19,9 +19,14 @@ def tap(text, last=True):
     t, (x1, y1, x2, y2) = max(hits, key=lambda h: h[1][1]) if last else hits[0]
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2)); print("tap", text); return True
 adb("shell", "am", "force-stop", PKG); adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity"); time.sleep(10)
-rec = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "50", "--size", "540x1212", "--bit-rate", "4000000", "/sdcard/demo.mp4"])
+rec = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "58", "--size", "540x1212", "--bit-rate", "4000000", "/sdcard/demo.mp4"])
 time.sleep(3)
-for step in ["Clashes", "What is due this week?", "Show my grades", "Any exams coming up?", "Overdue"]:
-    tap(step); time.sleep(6.5)
+def ask(text):
+    tap("Message…"); time.sleep(0.8)
+    adb("shell", "input", "text", text.replace(" ", "%s")); adb("shell", "input", "keyevent", "66")
+for step in ["Clashes", "What is due this week?", "Show my grades"]:
+    tap(step); time.sleep(6)
+ask("Find study resources for physics"); time.sleep(13)  # live Monid call
+tap("Any exams coming up?", last=False) or None; time.sleep(5)
 rec.wait(); time.sleep(2)
 adb("pull", "-q", "/sdcard/demo.mp4", sys.argv[1] if len(sys.argv) > 1 else "demo.mp4")
